@@ -720,16 +720,25 @@ func benchmarkGet(b *testing.B, tree *Tree[int, struct{}], size int) {
 	}
 }
 
-func benchmarkPut(b *testing.B, tree *Tree[int, struct{}], size int) {
+func benchmarkPut(b *testing.B, size int) {
+	tree := New[int, struct{}]()
+	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
+		tree.Clear()
 		for n := 0; n < size; n++ {
 			tree.Put(n, struct{}{})
 		}
 	}
 }
 
-func benchmarkRemove(b *testing.B, tree *Tree[int, struct{}], size int) {
+func benchmarkRemove(b *testing.B, size int) {
 	for i := 0; i < b.N; i++ {
+		b.StopTimer()
+		tree := New[int, struct{}]()
+		for n := 0; n < size; n++ {
+			tree.Put(n, struct{}{})
+		}
+		b.StartTimer()
 		for n := 0; n < size; n++ {
 			tree.Remove(n)
 		}
@@ -781,86 +790,33 @@ func BenchmarkRedBlackTreeGet100000(b *testing.B) {
 }
 
 func BenchmarkRedBlackTreePut100(b *testing.B) {
-	b.StopTimer()
-	size := 100
-	tree := New[int, struct{}]()
-	b.StartTimer()
-	benchmarkPut(b, tree, size)
+	benchmarkPut(b, 100)
 }
 
 func BenchmarkRedBlackTreePut1000(b *testing.B) {
-	b.StopTimer()
-	size := 1000
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkPut(b, tree, size)
+	benchmarkPut(b, 1000)
 }
 
 func BenchmarkRedBlackTreePut10000(b *testing.B) {
-	b.StopTimer()
-	size := 10000
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkPut(b, tree, size)
+	benchmarkPut(b, 10000)
 }
 
 func BenchmarkRedBlackTreePut100000(b *testing.B) {
-	b.StopTimer()
-	size := 100000
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkPut(b, tree, size)
+	benchmarkPut(b, 100000)
 }
 
 func BenchmarkRedBlackTreeRemove100(b *testing.B) {
-	b.StopTimer()
-	size := 100
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkRemove(b, tree, size)
+	benchmarkRemove(b, 100)
 }
 
 func BenchmarkRedBlackTreeRemove1000(b *testing.B) {
-	b.StopTimer()
-	size := 1000
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkRemove(b, tree, size)
+	benchmarkRemove(b, 1000)
 }
 
 func BenchmarkRedBlackTreeRemove10000(b *testing.B) {
-	b.StopTimer()
-	size := 10000
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkRemove(b, tree, size)
+	benchmarkRemove(b, 10000)
 }
 
 func BenchmarkRedBlackTreeRemove100000(b *testing.B) {
-	b.StopTimer()
-	size := 100000
-	tree := New[int, struct{}]()
-	for n := 0; n < size; n++ {
-		tree.Put(n, struct{}{})
-	}
-	b.StartTimer()
-	benchmarkRemove(b, tree, size)
+	benchmarkRemove(b, 100000)
 }
