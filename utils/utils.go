@@ -36,7 +36,7 @@ func ToString(value interface{}) string {
 	case uint64:
 		return strconv.FormatUint(value, 10)
 	case float32:
-		return strconv.FormatFloat(float64(value), 'g', -1, 64)
+		return strconv.FormatFloat(float64(value), 'g', -1, 32)
 	case float64:
 		return strconv.FormatFloat(value, 'g', -1, 64)
 	case bool:

@@ -80,6 +80,27 @@ func TestToStringFloats(t *testing.T) {
 	}
 }
 
+func TestToStringFloat32ShortestRepresentation(t *testing.T) {
+	// float32 must be formatted using its own precision, not promoted to
+	// float64 precision, otherwise the extra digits introduced by the
+	// float32->float64 conversion leak into the output (e.g. 0.1 would be
+	// rendered as "0.10000000149011612").
+	tests := []struct {
+		value    float32
+		expected string
+	}{
+		{0.1, "0.1"},
+		{3.14, "3.14"},
+		{1.123456, "1.123456"},
+		{-0.1, "-0.1"},
+	}
+	for _, test := range tests {
+		if actualValue := ToString(test.value); actualValue != test.expected {
+			t.Errorf("ToString(%v): got %v expected %v", test.value, actualValue, test.expected)
+		}
+	}
+}
+
 func TestToStringOther(t *testing.T) {
 	var value interface{}
 
