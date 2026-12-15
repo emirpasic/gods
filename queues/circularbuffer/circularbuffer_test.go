@@ -627,3 +627,50 @@ func BenchmarkArrayQueueEnqueue100000(b *testing.B) {
 	b.StartTimer()
 	benchmarkEnqueue(b, queue, size)
 }
+
+func TestQueueSerializationPartialAndWrapped(t *testing.T) {
+	queue := New[string](3)
+
+	// An empty queue marshals as an empty array, not maxSize zero values.
+	bytes, err := queue.ToJSON()
+	if err != nil || string(bytes) != `[]` {
+		t.Errorf("empty ToJSON = %s, %v; want [], nil", bytes, err)
+	}
+
+	// A partially filled queue marshals only its elements.
+	queue.Enqueue("a")
+	bytes, err = queue.ToJSON()
+	if err != nil || string(bytes) != `["a"]` {
+		t.Errorf("partial ToJSON = %s, %v; want [\"a\"], nil", bytes, err)
+	}
+
+	// After the buffer wraps, elements marshal in FIFO order, without
+	// the dequeued element that still occupies a physical slot.
+	queue.Enqueue("b")
+	queue.Enqueue("c")
+	queue.Dequeue()
+	queue.Enqueue("d")
+	bytes, err = queue.ToJSON()
+	if err != nil || string(bytes) != `["b","c","d"]` {
+		t.Errorf("wrapped ToJSON = %s, %v; want [\"b\",\"c\",\"d\"], nil", bytes, err)
+	}
+
+	// FromJSON replaces the current contents instead of appending to them,
+	// like the other containers' FromJSON implementations.
+	other := New[string](3)
+	other.Enqueue("x")
+	other.Enqueue("y")
+	if err := other.FromJSON([]byte(`["a"]`)); err != nil {
+		t.Fatal(err)
+	}
+	if got := other.Values(); len(got) != 1 || got[0] != "a" {
+		t.Errorf("FromJSON values = %v, want [a]", got)
+	}
+
+	// Round trip of a wrapped queue preserves values and order.
+	restored := New[string](3)
+	if err := restored.FromJSON(bytes); err != nil {
+		t.Fatal(err)
+	}
+	testutils.SameElements(t, restored.Values(), []string{"b", "c", "d"})
+}
