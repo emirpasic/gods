@@ -627,3 +627,20 @@ func BenchmarkArrayQueueEnqueue100000(b *testing.B) {
 	b.StartTimer()
 	benchmarkEnqueue(b, queue, size)
 }
+
+func TestDequeueReleasesRemovedReference(t *testing.T) {
+	queue := New[*int](2)
+	a, b, c := 1, 2, 3
+	queue.Enqueue(&a)
+	queue.Enqueue(&b)
+	queue.Enqueue(&c) // Wrap and overwrite a.
+	for _, want := range []*int{&b, &c} {
+		slot := queue.start
+		if got, ok := queue.Dequeue(); !ok || got != want {
+			t.Fatalf("Dequeue() = %v, %v, want %v, true", got, ok, want)
+		}
+		if queue.values[slot] != nil {
+			t.Errorf("dequeued slot %d still holds a pointer", slot)
+		}
+	}
+}
