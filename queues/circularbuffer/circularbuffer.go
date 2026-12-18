@@ -67,6 +67,8 @@ func (queue *Queue[T]) Dequeue() (value T, ok bool) {
 	}
 
 	value, ok = queue.values[queue.start], true
+	var zero T
+	queue.values[queue.start] = zero
 	queue.start = queue.start + 1
 	if queue.start >= queue.maxSize {
 		queue.start = 0
