@@ -50,6 +50,19 @@ func TestMapPut(t *testing.T) {
 	}
 }
 
+func TestMapPutAfterNull(t *testing.T) {
+	m := New[string, int]()
+	m.Put("old", 1)
+	if err := json.Unmarshal([]byte("null"), m); err != nil {
+		t.Fatal(err)
+	}
+
+	m.Put("new", 2)
+	if value, ok := m.Get("new"); !ok || value != 2 || m.Size() != 1 {
+		t.Fatalf("expected only new:2, got %v", m)
+	}
+}
+
 func TestMapRemove(t *testing.T) {
 	m := New[int, string]()
 	m.Put(5, "e")
