@@ -12,6 +12,19 @@ import (
 	"github.com/emirpasic/gods/v2/testutils"
 )
 
+func TestUnmarshalZeroValue(t *testing.T) {
+	var m Map[string, int]
+	if err := json.Unmarshal([]byte(`{"a":1}`), &m); err != nil {
+		t.Fatal(err)
+	}
+	if value, ok := m.Get("a"); !ok || value != 1 {
+		t.Fatalf("expected a to map to 1, got %v", m)
+	}
+	if key, ok := m.GetKey(1); !ok || key != "a" {
+		t.Fatalf("expected 1 to map to a, got %q", key)
+	}
+}
+
 func TestMapPut(t *testing.T) {
 	m := New[int, string]()
 	m.Put(5, "e")

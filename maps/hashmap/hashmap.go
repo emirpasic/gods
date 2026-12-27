@@ -32,7 +32,11 @@ func New[K comparable, V any]() *Map[K, V] {
 
 // Put inserts element into the map.
 func (m *Map[K, V]) Put(key K, value V) {
-	m.m[key] = value
+	if m.m != nil {
+		m.m[key] = value
+		return
+	}
+	m.m = map[K]V{key: value}
 }
 
 // Get searches the element in the map by key and returns its value or nil if key is not found in map.
