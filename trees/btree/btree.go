@@ -113,18 +113,17 @@ func (tree *Tree[K, V]) Empty() bool {
 	return tree.size == 0
 }
 
-// Size returns number of nodes in the tree.
+// Size returns the number of entries in the tree.
 func (tree *Tree[K, V]) Size() int {
 	return tree.size
 }
 
-// Size returns the number of elements stored in the subtree.
-// Computed dynamically on each call, i.e. the subtree is traversed to count the number of the nodes.
+// Size returns the number of entries in the subtree, counting them on each call.
 func (node *Node[K, V]) Size() int {
 	if node == nil {
 		return 0
 	}
-	size := 1
+	size := len(node.Entries)
 	for _, child := range node.Children {
 		size += child.Size()
 	}

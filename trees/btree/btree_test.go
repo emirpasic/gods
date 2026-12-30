@@ -121,6 +121,21 @@ func TestBTreeGet3(t *testing.T) {
 	}
 }
 
+func TestBTreeNodeSize(t *testing.T) {
+	tree := New[int, int](4)
+	for i := 0; i < 6; i++ {
+		tree.Put(i, i)
+		if actualValue, expectedValue := tree.Root.Size(), tree.Size(); actualValue != expectedValue {
+			t.Errorf("Got %v expected %v for root size", actualValue, expectedValue)
+		}
+	}
+
+	// The root holds 1 and 3, and its rightmost child holds 4 and 5.
+	if actualValue, expectedValue := tree.GetNode(4).Size(), 2; actualValue != expectedValue {
+		t.Errorf("Got %v expected %v for leaf size", actualValue, expectedValue)
+	}
+}
+
 func TestBTreePut1(t *testing.T) {
 	// https://upload.wikimedia.org/wikipedia/commons/3/33/B_tree_insertion_example.png
 	tree := New[int, int](3)
