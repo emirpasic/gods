@@ -826,3 +826,31 @@ func BenchmarkDoublyLinkedListRemove100000(b *testing.B) {
 	b.StartTimer()
 	benchmarkRemove(b, list, size)
 }
+
+func TestListInsertEmptyBatch(t *testing.T) {
+	list := New(7, 8, 9)
+	for index := 0; index <= list.Size(); index++ {
+		list.Insert(index)
+	}
+	if got := fmt.Sprint(list.Values()); got != "[7 8 9]" || list.Size() != 3 {
+		t.Fatalf("Insert with no values left %s (size %d)", got, list.Size())
+	}
+}
+
+func TestListInsertBatchNearTail(t *testing.T) {
+	list := New(0, 1, 2, 3, 4)
+	list.Insert(4, 100, 101)
+	if got := fmt.Sprint(list.Values()); got != "[0 1 2 3 100 101 4]" {
+		t.Fatalf("forward values = %s", got)
+	}
+
+	it := list.Iterator()
+	it.End()
+	var reverse []interface{}
+	for it.Prev() {
+		reverse = append(reverse, it.Value())
+	}
+	if got := fmt.Sprint(reverse); got != "[4 101 100 3 2 1 0]" {
+		t.Fatalf("reverse values = %s", got)
+	}
+}

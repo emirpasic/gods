@@ -801,3 +801,15 @@ func BenchmarkArrayListRemove100000(b *testing.B) {
 	b.StartTimer()
 	benchmarkRemove(b, list, size)
 }
+
+func TestListIndexOfOnlyLiveElements(t *testing.T) {
+	if got := New(1).IndexOf(nil); got != -1 {
+		t.Errorf("IndexOf(nil) = %d, want -1", got)
+	}
+	list := New(1, 2, 3, 4, 5, 6)
+	list.Remove(0)
+	list.Remove(4)
+	if got := list.IndexOf(6); got != -1 {
+		t.Errorf("IndexOf(removed value) = %d, want -1", got)
+	}
+}

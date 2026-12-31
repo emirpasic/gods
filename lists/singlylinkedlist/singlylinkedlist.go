@@ -224,6 +224,9 @@ func (list *List) Swap(i, j int) {
 // Does not do anything if position is negative or bigger than list's size
 // Note: position equal to list's size is valid, i.e. append.
 func (list *List) Insert(index int, values ...interface{}) {
+	if len(values) == 0 {
+		return
+	}
 
 	if !list.withinRange(index) {
 		// Append

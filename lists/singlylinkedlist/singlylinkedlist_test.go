@@ -689,3 +689,13 @@ func BenchmarkSinglyLinkedListRemove100000(b *testing.B) {
 	b.StartTimer()
 	benchmarkRemove(b, list, size)
 }
+
+func TestListInsertEmptyBatch(t *testing.T) {
+	list := New(7, 8, 9)
+	for index := 0; index <= list.Size(); index++ {
+		list.Insert(index)
+	}
+	if got := fmt.Sprint(list.Values()); got != "[7 8 9]" || list.Size() != 3 {
+		t.Fatalf("Insert with no values left %s (size %d)", got, list.Size())
+	}
+}
