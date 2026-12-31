@@ -68,14 +68,12 @@ func (queue *Queue) Dequeue() (value interface{}, ok bool) {
 
 	value, ok = queue.values[queue.start], true
 
-	if value != nil {
-		queue.values[queue.start] = nil
-		queue.start = queue.start + 1
-		if queue.start >= queue.maxSize {
-			queue.start = 0
-		}
-		queue.full = false
+	queue.values[queue.start] = nil
+	queue.start++
+	if queue.start >= queue.maxSize {
+		queue.start = 0
 	}
+	queue.full = false
 
 	queue.size = queue.size - 1
 

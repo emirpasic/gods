@@ -243,6 +243,9 @@ func (list *List) Swap(i, j int) {
 // Does not do anything if position is negative or bigger than list's size
 // Note: position equal to list's size is valid, i.e. append.
 func (list *List) Insert(index int, values ...interface{}) {
+	if len(values) == 0 {
+		return
+	}
 
 	if !list.withinRange(index) {
 		// Append
@@ -252,22 +255,21 @@ func (list *List) Insert(index int, values ...interface{}) {
 		return
 	}
 
-	list.size += len(values)
-
-	var beforeElement *element
 	var foundElement *element
 	// determine traversal direction, last to first or first to last
 	if list.size-index < index {
 		foundElement = list.last
-		for e := list.size - 1; e != index; e, foundElement = e-1, foundElement.prev {
-			beforeElement = foundElement.prev
+		for e := list.size - 1; e > index; e-- {
+			foundElement = foundElement.prev
 		}
 	} else {
 		foundElement = list.first
-		for e := 0; e != index; e, foundElement = e+1, foundElement.next {
-			beforeElement = foundElement
+		for e := 0; e < index; e++ {
+			foundElement = foundElement.next
 		}
 	}
+
+	beforeElement := foundElement.prev
 
 	if foundElement == list.first {
 		oldNextElement := list.first
@@ -294,6 +296,8 @@ func (list *List) Insert(index int, values ...interface{}) {
 		oldNextElement.prev = beforeElement
 		beforeElement.next = oldNextElement
 	}
+
+	list.size += len(values)
 }
 
 // Set value at specified index position

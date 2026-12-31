@@ -627,3 +627,15 @@ func BenchmarkArrayQueueEnqueue100000(b *testing.B) {
 	b.StartTimer()
 	benchmarkEnqueue(b, queue, size)
 }
+
+func TestQueueDequeueAfterNil(t *testing.T) {
+	queue := New(3)
+	queue.Enqueue(nil)
+	if value, ok := queue.Dequeue(); value != nil || !ok {
+		t.Fatalf("first Dequeue = %v, %v, want nil, true", value, ok)
+	}
+	queue.Enqueue(1)
+	if value, ok := queue.Dequeue(); value != 1 || !ok {
+		t.Fatalf("second Dequeue = %v, %v, want 1, true", value, ok)
+	}
+}
